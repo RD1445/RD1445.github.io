@@ -1,0 +1,10 @@
+{
+  "name": "Raghul Deepan — Software Developer, AI/ML & Backend Engineer",
+  "short_name": "Raghul Deepan",
+  "description": "Portfolio of Raghul Deepan, an ECE undergraduate at VIT Chennai building RAG systems, machine learning models, computer vision and backend services.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

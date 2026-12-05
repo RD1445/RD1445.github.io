@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Satoshi", system-ui, sans-serif;
+  --color-canvas: #08090d;
+  --color-raised: #0f1118;
+  --color-ink: #f2f4f8;
+  --color-muted: #a3a9b8;
+  --color-accent: #38bdf8;
+  --color-violet: #8b5cf6;
+  --color-cyan: #22d3ee;
+}
+
+html { scroll-behavior: auto; }
+html, body {
+  @apply bg-(--color-canvas) text-(--color-ink) font-body antialiased;
+  overflow-x: hidden;
+}
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: #38bdf8; color: #08090d; }
+
+.grid-bg {
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 100%);
+}
+.glass {
+  background: linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.grad-text {
+  background: linear-gradient(100deg, #38bdf8 0%, #8b5cf6 55%, #22d3ee 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.spot { position: relative; overflow: hidden; }
+.spot::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(360px circle at var(--mx,50%) var(--my,50%), rgba(56,189,248,.14), transparent 60%);
+}
+.spot:hover::before { opacity: 1; }
+@keyframes float { 0%,100% { transform: translate3d(0,0,0);} 50% { transform: translate3d(0,-24px,0);} }
+@keyframes blink { 50% { opacity: 0; } }
+.caret { animation: blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
