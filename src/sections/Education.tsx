@@ -1,5 +1,5 @@
 import { Award, GraduationCap } from "lucide-react";
-import { Badge, Reveal, SectionHead } from "../components/ui";
+import { Badge, Reveal, SectionHead, Stagger } from "../components/ui";
 import { education, recognition } from "../data";
 
 export function Education() {
@@ -16,15 +16,15 @@ export function Education() {
             </div>
             <p className="text-slate-300">{education.school}</p>
             <p className="mt-4 text-sm text-slate-400">Engineering tools & languages</p>
-            <div className="mt-2 flex flex-wrap gap-2">{education.tools.map((t) => <Badge key={t}>{t}</Badge>)}</div>
+            <Stagger className="mt-2 flex flex-wrap gap-2" step={0.035} delay={0.2}>{education.tools.map((t) => <Badge key={t}>{t}</Badge>)}</Stagger>
           </div>
         </div>
       </Reveal>
-      <h3 className="mt-14 mb-6 font-display text-2xl font-bold">Achievements & recognition</h3>
+      <Reveal className="mt-14 mb-6"><h3 className="font-display text-2xl font-bold">Achievements & recognition</h3></Reveal>
       <div className="grid gap-5 md:grid-cols-3">
         {recognition.map((r, i) => (
           <Reveal key={r.title} delay={i * 0.07}>
-            <div className="glass h-full rounded-2xl p-6 transition-transform hover:-translate-y-1">
+            <div className="glass h-full rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1 active:scale-[0.99]">
               <Award className="mb-3 text-violet-400" />
               <h4 className="font-display text-lg font-bold">{r.title}</h4>
               <p className="mt-1 text-(--color-muted)">{r.text}</p>

@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react";
 import { Nav } from "./sections/Nav";
 import { Hero } from "./sections/Hero";
 import { About } from "./sections/About";
@@ -9,11 +10,12 @@ import { Contact } from "./sections/Contact";
 
 export default function App() {
   return (
-    <>
+    // reducedMotion="user": visitors with prefers-reduced-motion keep gentle fades but lose movement and layout animation.
+    <MotionConfig reducedMotion="user">
       <Nav />
       <main className="relative z-10">
         <Hero /><About /><Skills /><Projects /><Experience /><Education /><Contact />
       </main>
-    </>
+    </MotionConfig>
   );
 }

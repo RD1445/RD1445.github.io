@@ -1,13 +1,28 @@
-import { motion } from "motion/react";
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { animate, motion, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { ease, maskUp, pop, rise, stagger } from "../lib/motion";
 
+/** Scroll-triggered fade and rise. Plays once. Reduced-motion visitors get a plain fade (see MotionConfig in App). */
 export function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
   return (
-    <motion.div className={className} initial={{ opacity: 0.6, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}>
+    <motion.div className={className} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay, ease }}>
       {children}
     </motion.div>
   );
+}
+
+/** Staggers its children in once it scrolls into view. Children opt in with <StaggerItem> or a `pop` / `rise` variant. */
+export function Stagger({ children, className = "", step = 0.05, delay = 0 }: { children: ReactNode; className?: string; step?: number; delay?: number }) {
+  return (
+    <motion.div className={className} variants={stagger(step, delay)} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }}>
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <motion.div className={className} variants={rise}>{children}</motion.div>;
 }
 
 export function spotMove(e: MouseEvent<HTMLElement>) {
@@ -16,25 +31,56 @@ export function spotMove(e: MouseEvent<HTMLElement>) {
   e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
+/** Eyebrow fades in, the title slides up out of a clipped line, then the sub-copy follows. */
 export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
   return (
-    <Reveal className="mb-12 max-w-2xl">
-      <p className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-(--color-accent)">{eyebrow}</p>
-      <h2 className="font-display text-4xl font-extrabold leading-tight md:text-5xl">{title}</h2>
-      {sub && <p className="mt-4 text-lg text-(--color-muted)">{sub}</p>}
-    </Reveal>
+    <motion.div className="mb-12 max-w-2xl" variants={stagger(0.09)} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
+      <motion.p variants={rise} className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-(--color-accent)">{eyebrow}</motion.p>
+      <div className="-mb-2 overflow-hidden pb-2">
+        <motion.h2 variants={maskUp} className="font-display text-4xl font-extrabold leading-tight md:text-5xl">{title}</motion.h2>
+      </div>
+      {sub && <motion.p variants={rise} className="mt-4 text-lg text-(--color-muted)">{sub}</motion.p>}
+    </motion.div>
   );
 }
 
+/** Pops in when inside a <Stagger>; renders normally anywhere else. */
 export function Badge({ children }: { children: ReactNode }) {
-  return <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200">{children}</span>;
+  return <motion.span variants={pop} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200">{children}</motion.span>;
 }
 
+/** Counts up to numbers like "2,200+" or "97%" when scrolled into view. The final text is always exactly `value`. */
+export function CountUp({ value }: { value: string }) {
+  const m = value.match(/^(\d[\d,]*)(.*)$/);
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const hasNumber = m !== null;
+  const target = m ? Number(m[1].replace(/,/g, "")) : 0;
+  const [n, setN] = useState(m && !reduce ? 0 : target);
+  useEffect(() => {
+    if (!hasNumber || reduce || !inView) return;
+    const c = animate(0, target, { duration: 1.4, ease, onUpdate: (v) => setN(Math.round(v)) });
+    return () => c.stop();
+  }, [hasNumber, reduce, inView, target]);
+  if (!m) return <span ref={ref}>{value}</span>;
+  const shown = m[1].includes(",") ? n.toLocaleString("en-US") : String(n);
+  return (
+    <span ref={ref} className="tabular-nums">
+      <span aria-hidden>{shown}{m[2]}</span>
+      <span className="sr-only">{value}</span>
+    </span>
+  );
+}
+
+/** Types through the roles. With reduced motion it simply lists them, with no typing or blinking. */
 export function Typewriter({ words }: { words: string[] }) {
+  const reduce = useReducedMotion();
   const [i, setI] = useState(0);
   const [n, setN] = useState(0);
   const [del, setDel] = useState(false);
   useEffect(() => {
+    if (reduce) return;
     const w = words[i];
     const t = setTimeout(() => {
       if (!del && n < w.length) setN(n + 1);
@@ -43,7 +89,8 @@ export function Typewriter({ words }: { words: string[] }) {
       else { setDel(false); setI((i + 1) % words.length); }
     }, !del && n === w.length ? 1400 : del ? 30 : 70);
     return () => clearTimeout(t);
-  }, [n, del, i, words]);
+  }, [n, del, i, words, reduce]);
+  if (reduce) return <span>{words.join(" / ")}</span>;
   return <span aria-label={words[i]}>{words[i].slice(0, n)}<span className="caret text-(--color-accent)">|</span></span>;
 }
 

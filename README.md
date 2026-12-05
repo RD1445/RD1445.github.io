@@ -1,6 +1,6 @@
 # Raghul Deepan — Portfolio
 
-Personal developer portfolio built with React 19, TypeScript, Vite 6, Tailwind CSS 4, Motion, Lenis and GSAP.
+Personal developer portfolio built with React 19, TypeScript, Vite 6, Tailwind CSS 4, Motion.
 
 ## Requirements
 - Node.js 18+ (20+ recommended)
@@ -33,7 +33,7 @@ src/index.css           Theme colors, fonts, glass/gradient styles
 ## Editing content
 Update text, projects and links in `src/data.ts`. Replace the resume at `public/Raghul_Deepan_Resume.pdf` and the photo at `public/img/raghul.png`.
 
-Before deploying, set your real domain in the `canonical`, `og:url`, `og:image` and `twitter:image` tags in `index.html`.
+The site URL is set to `https://rd1445.github.io/` in the `canonical`, `og:url`, `og:image` and `twitter:image` tags in `index.html`; change them if you move to a custom domain.
 
 ## Notes
 - The `server/` folder is an unused starter backend that came with the project scaffold. The portfolio does not need it; you can delete it.

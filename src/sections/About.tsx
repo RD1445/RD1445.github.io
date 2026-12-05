@@ -1,9 +1,9 @@
 import { GraduationCap, Cpu, Lightbulb } from "lucide-react";
-import { Reveal, SectionHead } from "../components/ui";
+import { CountUp, Reveal, SectionHead } from "../components/ui";
 import { stats } from "../data";
 
 const cards = [
-  { icon: GraduationCap, title: "Engineering foundation", text: "I'm pursuing a B.Tech in Electronics and Communications at VIT Chennai (2024–2028), working with Verilog HDL, MATI’m pursuing a B.Tech in Electronics and Communication Engineering at VIT Chennai (2024–2028), working with Python, TensorFlow, PyTorch, scikit-learn, FastAPI, and Flutter." },
+  { icon: GraduationCap, title: "Engineering foundation", text: "I’m pursuing a B.Tech in Electronics and Communication Engineering at VIT Chennai (2024–2028), working with Python, TensorFlow, PyTorch, scikit-learn, FastAPI, and Flutter." },
   { icon: Cpu, title: "Drawn to software", text: "Hardware taught me how systems work. Software and AI let me build intelligent ones: RAG pipelines, predictive models, computer vision and IoT-connected apps." },
   { icon: Lightbulb, title: "Real problems, practical builds", text: "From industrial maintenance at Visteon to connected water-generation devices at AkvoSphere, I like turning messy real-world data into tools people can use." },
 ];
@@ -16,7 +16,7 @@ export function About() {
       <div className="grid gap-5 md:grid-cols-3">
         {cards.map((c, i) => (
           <Reveal key={c.title} delay={i * 0.08}>
-            <div className="glass h-full rounded-2xl p-6">
+            <div className="glass h-full rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:border-sky-400/30">
               <c.icon className="mb-4 text-(--color-accent)" />
               <h3 className="font-display text-xl font-bold">{c.title}</h3>
               <p className="mt-2 leading-relaxed text-(--color-muted)">{c.text}</p>
@@ -28,7 +28,7 @@ export function About() {
         {stats.map((s, i) => (
           <Reveal key={s.label} delay={i * 0.06}>
             <div className="rounded-2xl border border-white/10 p-5 text-center">
-              <div className="grad-text font-display text-3xl font-extrabold md:text-4xl">{s.value}</div>
+              <div className="grad-text font-display text-3xl font-extrabold md:text-4xl"><CountUp value={s.value} /></div>
               <div className="mt-1 text-sm text-(--color-muted)">{s.label}</div>
             </div>
           </Reveal>
