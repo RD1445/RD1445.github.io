@@ -1,39 +1,19 @@
-import { GraduationCap, Cpu, Lightbulb } from "lucide-react";
-import { CountUp, Reveal, SectionHead } from "../components/ui";
+import { CountUp, DrawLine, Kicker, MaskLines, Rise, Stagger } from "../components/ui";
 import { stats } from "../data";
-
-const cards = [
-  { icon: GraduationCap, title: "Engineering foundation", text: "I’m pursuing a B.Tech in Electronics and Communication Engineering at VIT Chennai (2024–2028), working with Python, TensorFlow, PyTorch, scikit-learn, FastAPI, and Flutter." },
-  { icon: Cpu, title: "Drawn to software", text: "Hardware taught me how systems work. Software and AI let me build intelligent ones: RAG pipelines, predictive models, computer vision and IoT-connected apps." },
-  { icon: Lightbulb, title: "Real problems, practical builds", text: "From industrial maintenance at Visteon to connected water-generation devices at AkvoSphere, I like turning messy real-world data into tools people can use." },
-];
+import { ScrollReveal } from "../components/ScrollReveal";
 
 export function About() {
-  return (
-    <section id="about" className="mx-auto max-w-6xl px-6 py-24">
-      <SectionHead eyebrow="About" title={<>Curious engineer, <span className="grad-text">builder at heart.</span></>}
-        sub="I'm an AI engineer and data analyst in the making, comfortable across backend, frontend and machine learning, and always keen to pick up the next technology." />
-      <div className="grid gap-5 md:grid-cols-3">
-        {cards.map((c, i) => (
-          <Reveal key={c.title} delay={i * 0.08}>
-            <div className="glass h-full rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:border-sky-400/30">
-              <c.icon className="mb-4 text-(--color-accent)" />
-              <h3 className="font-display text-xl font-bold">{c.title}</h3>
-              <p className="mt-2 leading-relaxed text-(--color-muted)">{c.text}</p>
-            </div>
-          </Reveal>
-        ))}
+  return <section id="about" className="section-wrap">
+    <div className="grid gap-10 md:grid-cols-[.65fr_1.35fr]">
+      <div><Kicker>About</Kicker><MaskLines className="section-title mt-5" lines={["Curious by nature.", "Practical by design."]} /></div>
+      <div className="max-w-3xl">
+        <ScrollReveal delay={0.1}><p className="font-display text-2xl leading-snug md:text-3xl">I’m an Electronics and Communication Engineering student at VIT Chennai, building toward AI engineering and data analysis.</p></ScrollReveal>
+        <ScrollReveal delay={0.2}><p className="section-copy mt-5">My hands-on work spans RAG systems, machine learning, backend services, computer vision and data pipelines. Hardware taught me to think in systems; software and AI let me turn that thinking into useful applications.</p></ScrollReveal>
       </div>
-      <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-4">
-        {stats.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.06}>
-            <div className="rounded-2xl border border-white/10 p-5 text-center">
-              <div className="grad-text font-display text-3xl font-extrabold md:text-4xl"><CountUp value={s.value} /></div>
-              <div className="mt-1 text-sm text-(--color-muted)">{s.label}</div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
+    </div>
+    <Stagger className="relative mt-16 grid grid-cols-2 md:grid-cols-4" step={0.09}>
+      <DrawLine position="top" /><DrawLine position="bottom" delay={0.15} />
+      {stats.map((s) => <Rise key={s.label} className="border-b rule px-4 py-6 md:border-b-0 md:border-r last:md:border-r-0"><div className="font-display text-3xl tracking-tight text-(--color-accent) md:text-4xl"><CountUp value={s.value} /></div><p className="mt-2 max-w-[13rem] text-sm leading-snug text-(--color-muted)">{s.label}</p></Rise>)}
+    </Stagger>
+  </section>;
 }

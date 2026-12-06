@@ -6,10 +6,10 @@ export const profile = {
   github: "https://github.com/RD1445",
   linkedin: "https://linkedin.com/in/raghul-deepan-35b798300",
   resume: "/Raghul_Deepan_Resume.pdf",
-  roles: ["Software Developer", "AI/ML Enthusiast", "Backend Developer", "Electronics & Communication Engineer"],
+  roles: ["AI Developer & Data Engineer"],
 };
 
-export const nav = ["Home", "About", "Skills", "Projects", "Experience", "Education", "Contact"];
+export const nav = ["Home", "About", "Education", "Experience", "Projects", "Skills", "Contact"];
 
 export const stats = [
   { value: "2,200+", label: "document chunks embedded" },
@@ -36,6 +36,7 @@ export type Project = {
   problem: string;
   tech: string[];
   highlights: string[];
+  image: { src: string; alt: string };
   context?: string;
   featured?: boolean;
 };
@@ -44,6 +45,7 @@ export const projects: Project[] = [
   {
     id: "smarta",
     title: "SMARTA",
+    image: { src: "/img/projects/1smarta.webp", alt: "Maintenance documents and database sources connected to a retrieval network." },
     tag: "RAG-based maintenance assistant",
     context: "Visteon internship",
     featured: true,
@@ -60,6 +62,7 @@ export const projects: Project[] = [
   {
     id: "smarta-pm",
     title: "SMARTA_PM",
+    image: { src: "/img/projects/2smartapm.webp", alt: "Predictive maintenance sensor signals and a feature importance chart." },
     tag: "Predictive maintenance platform",
     context: "Visteon internship",
     featured: true,
@@ -76,8 +79,9 @@ export const projects: Project[] = [
   {
     id: "vision",
     title: "CNN Image Classifier",
+    image: { src: "/img/projects/3cnnimgclassif.webp", alt: "Layered neural network feature maps narrowing toward a classification output." },
     tag: "Deep learning",
-    summary: "A deep learning image classifier with approximately 16 million trainable parameters, built from scratch.",
+    summary: "A deep learning image classifier with approximately 16 million trainable parameters, using convolutional, max-pooling and fully connected layers.",
     problem: "Accurately sorting images into many categories requires a network deep enough to learn rich visual features.",
     tech: ["TensorFlow", "Keras", "CNN"],
     highlights: [
@@ -89,6 +93,7 @@ export const projects: Project[] = [
   {
     id: "safety",
     title: "Safety System for Multi-Axle Vehicles",
+    image: { src: "/img/projects/4safetysystem.webp", alt: "Multi-axle truck framed by a camera detection field." },
     tag: "Computer vision · Hackathon",
     summary: "A real-time vehicle detection system, contributing to TruckerMind, a camera and sensor-assisted safety system.",
     problem: "Blind spots on multi-axle vehicles cause accidents that better detection could help prevent.",
@@ -102,6 +107,7 @@ export const projects: Project[] = [
   {
     id: "lander",
     title: "Lunar Lander RL Agent",
+    image: { src: "/img/projects/5lunar-lander.webp", alt: "Lunar lander descending toward a marked landing surface." },
     tag: "Reinforcement learning",
     summary: "A reinforcement learning agent that learns to land autonomously through state-action-reward interaction.",
     problem: "Teaching an agent to control a lander without hand-written rules, purely from reward feedback.",
@@ -158,7 +164,7 @@ export const education = {
   degree: "Bachelor of Technology",
   field: "Electronics and Communications",
   period: "2024 – 2028",
-  tools: ["Verilog HDL", "MATLAB", "Intel Quartus Prime", "Cadence Virtuoso", "LTSpice"],
+  tools: ["TensorFlow", "Keras", "SSD MobileNet", "PyTorch", "Scikit-learn", "OpenCV", "Pandas", "NumPy", "Sentence Transformers", "LangChain", "SHAP", "Gymnasium", "FAISS", "FastAPI", "Flutter", "SQL", "Supabase", "Verilog HDL", "Intel Quartus Prime", "LTSpice", "Cadence Virtuoso", "MATLAB"],
 };
 
 export const recognition = [

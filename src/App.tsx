@@ -12,10 +12,12 @@ export default function App() {
   return (
     // reducedMotion="user": visitors with prefers-reduced-motion keep gentle fades but lose movement and layout animation.
     <MotionConfig reducedMotion="user">
+      <div className="site-shell">
       <Nav />
-      <main className="relative z-10">
-        <Hero /><About /><Skills /><Projects /><Experience /><Education /><Contact />
+      <main>
+        <Hero /><About /><Education /><Experience /><Projects /><Skills /><Contact />
       </main>
+      </div>
     </MotionConfig>
   );
 }

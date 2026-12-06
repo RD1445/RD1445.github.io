@@ -1,19 +1,62 @@
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { ease, maskUp, pop, rise, stagger } from "../lib/motion";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Variants } from "motion/react";
+import { ease, rise, stagger } from "../lib/motion";
 
-/** Scroll-triggered fade and rise. Plays once. Reduced-motion visitors get a plain fade (see MotionConfig in App). */
-export function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+/** Lines start well below their clip edge so nothing peeks out before the reveal. */
+const lineUp: Variants = {
+  hidden: { y: "130%", opacity: 0 },
+  show: { y: 0, opacity: 1, transition: { duration: 0.85, ease } },
+};
+
+/**
+ * A headline whose lines each slide up from behind a clipped edge.
+ * mode "view": plays when scrolled into view. "mount": plays on load. "inherit": follows a parent's hidden/show variants.
+ * `pad` extends the clip edge (without changing layout) so ascenders and descenders on tight line-heights aren't cut off.
+ */
+export function MaskLines({ lines, className = "", tag = "h2", mode = "view", delay = 0, pad = ["0.08em", "0.16em"] }: {
+  lines: ReactNode[]; className?: string; tag?: "h1" | "h2"; mode?: "view" | "mount" | "inherit"; delay?: number; pad?: [string, string] | string[];
+}) {
+  const reduce = useReducedMotion();
+  const Tag = tag === "h1" ? motion.h1 : motion.h2;
+  const trigger =
+    mode === "mount" ? { initial: reduce ? false : "hidden", animate: "show" }
+    : mode === "view" ? { initial: reduce ? false : "hidden", whileInView: "show", viewport: { once: true, margin: "-80px" } }
+    : {};
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay, ease }}>
-      {children}
-    </motion.div>
+    <Tag className={className} variants={stagger(0.09, delay)} {...trigger}>
+      {lines.map((line, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span className="sr-only"> </span>}
+          <span className="block" style={{ clipPath: `inset(-${pad[0]} -0.2em -${pad[1]} -0.2em)` }}>
+            <motion.span className="block" variants={lineUp}>{line}</motion.span>
+          </span>
+        </Fragment>
+      ))}
+    </Tag>
   );
 }
 
-/** Staggers its children in once it scrolls into view. Children opt in with <StaggerItem> or a `pop` / `rise` variant. */
-export function Stagger({ children, className = "", step = 0.05, delay = 0 }: { children: ReactNode; className?: string; step?: number; delay?: number }) {
+/** A 1px rule that draws from the left when it scrolls into view. The parent must be `relative`. */
+export function DrawLine({ position = "bottom", delay = 0, className = "bg-[#171212]/15" }: { position?: "top" | "bottom"; delay?: number; className?: string }) {
+  return (
+    <motion.span aria-hidden className={`pointer-events-none absolute inset-x-0 ${position === "top" ? "top-0" : "bottom-0"} h-px origin-left ${className}`}
+      initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: "-20px" }} transition={{ duration: 0.9, delay, ease }} />
+  );
+}
+
+/** Small uppercase label. Its brass dash draws in first. */
+export function Kicker({ children, className = "", dash = "bg-(--color-brass)" }: { children: ReactNode; className?: string; dash?: string }) {
+  return (
+    <motion.p className={`section-kicker flex items-center gap-3 ${className}`} variants={rise} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
+      <motion.span aria-hidden className={`h-px w-7 origin-left ${dash}`} variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 0.7, ease } } }} />
+      {children}
+    </motion.p>
+  );
+}
+
+/** Staggers <Rise> children in when it scrolls into view. */
+export function Stagger({ children, className = "", step = 0.07, delay = 0 }: { children: ReactNode; className?: string; step?: number; delay?: number }) {
   return (
     <motion.div className={className} variants={stagger(step, delay)} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }}>
       {children}
@@ -21,32 +64,8 @@ export function Stagger({ children, className = "", step = 0.05, delay = 0 }: { 
   );
 }
 
-export function StaggerItem({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Rise({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <motion.div className={className} variants={rise}>{children}</motion.div>;
-}
-
-export function spotMove(e: MouseEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-}
-
-/** Eyebrow fades in, the title slides up out of a clipped line, then the sub-copy follows. */
-export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
-  return (
-    <motion.div className="mb-12 max-w-2xl" variants={stagger(0.09)} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}>
-      <motion.p variants={rise} className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-(--color-accent)">{eyebrow}</motion.p>
-      <div className="-mb-2 overflow-hidden pb-2">
-        <motion.h2 variants={maskUp} className="font-display text-4xl font-extrabold leading-tight md:text-5xl">{title}</motion.h2>
-      </div>
-      {sub && <motion.p variants={rise} className="mt-4 text-lg text-(--color-muted)">{sub}</motion.p>}
-    </motion.div>
-  );
-}
-
-/** Pops in when inside a <Stagger>; renders normally anywhere else. */
-export function Badge({ children }: { children: ReactNode }) {
-  return <motion.span variants={pop} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200">{children}</motion.span>;
 }
 
 /** Counts up to numbers like "2,200+" or "97%" when scrolled into view. The final text is always exactly `value`. */
@@ -71,27 +90,6 @@ export function CountUp({ value }: { value: string }) {
       <span className="sr-only">{value}</span>
     </span>
   );
-}
-
-/** Types through the roles. With reduced motion it simply lists them, with no typing or blinking. */
-export function Typewriter({ words }: { words: string[] }) {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
-  const [n, setN] = useState(0);
-  const [del, setDel] = useState(false);
-  useEffect(() => {
-    if (reduce) return;
-    const w = words[i];
-    const t = setTimeout(() => {
-      if (!del && n < w.length) setN(n + 1);
-      else if (!del) setDel(true);
-      else if (n > 0) setN(n - 1);
-      else { setDel(false); setI((i + 1) % words.length); }
-    }, !del && n === w.length ? 1400 : del ? 30 : 70);
-    return () => clearTimeout(t);
-  }, [n, del, i, words, reduce]);
-  if (reduce) return <span>{words.join(" / ")}</span>;
-  return <span aria-label={words[i]}>{words[i].slice(0, n)}<span className="caret text-(--color-accent)">|</span></span>;
 }
 
 export function GithubIcon({ size = 20 }: { size?: number }) {

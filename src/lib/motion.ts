@@ -11,8 +11,8 @@ export const stagger = (step = 0.06, delay = 0): Variants => ({
 
 /** Fade and rise. Text blocks, list rows. */
 export const rise: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease } },
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
 };
 
 /** Small fade and scale. Chips, badges. */
